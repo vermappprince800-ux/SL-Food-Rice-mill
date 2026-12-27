@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153653">
+<title>SL Food Products – Smart Mill</title>
+<style>
+:root{--navy:#153653;--blue:#24618a;--bg:#f2f5f8;--ink:#172b3d;--muted:#687989;--line:#e1e8ee;--green:#167653;--red:#b83b3b;--amber:#98620a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#153653,#235b7e);color:#fff;padding:22px 18px 25px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}.logo{width:42px;height:42px;border:1px solid #ffffff55;border-radius:13px;display:grid;place-items:center;font-size:23px}
+h1{font-size:24px;margin:17px 0 4px}header p{margin:0;color:#d6e5ef;font-size:13px}
+main{max-width:760px;margin:auto;padding:15px 13px 35px}.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{flex:1}
+button,.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;background:var(--navy);color:white}
+button.secondary{background:#e8eef3;color:var(--navy)}button.green{background:var(--green)}button.red{background:#fae9e9;color:var(--red)}button.light{background:white;color:var(--navy);border:1px solid var(--line)}
+button:active{transform:scale(.98)}.panel,.card{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:13px;box-shadow:0 3px 12px #17365308}
+.panel h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:13px}.stat b{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid #d8e1e8;border-radius:11px;padding:12px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:85px;resize:vertical}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:12px;padding:9px 11px}.entrytop{display:flex;justify-content:space-between;gap:8px;align-items:center}.tag{font-size:11px;padding:5px 9px;border-radius:30px;background:#fff2d8;color:var(--amber);font-weight:700}.tag.ok{background:#e1f4eb;color:var(--green)}.tag.no{background:#fae9e9;color:var(--red)}
+.entry h3{font-size:15px;margin:0}.entry p{font-size:13px;margin:8px 0;white-space:pre-wrap}.entry img{width:100%;max-height:220px;object-fit:cover;border-radius:11px;margin-top:8px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:10px;background:#e7f3ed;color:var(--green);font-size:13px;margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">🌾</div><div>SL FOOD PRODUCTS<br><small style="font-weight:500;color:#d6e5ef">SMART MILL</small></div></div><h1>स्मार्ट मिल प्रबंधन</h1><p>मिल के काम और कर्मचारियों की जानकारी — एक जगह</p></header>
+<main>
+<div class="tabs"><button id="adminTab" onclick="show('admin')">👑 पापा – Admin</button><button id="workerTab" class="secondary" onclick="show('worker')">👷 कर्मचारी</button></div>
+<section id="admin">
+<div class="panel"><h2>नमस्ते, पापा जी</h2><div class="sub">आज की गतिविधियों का सारांश</div></div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>कुल एंट्री</span></div><div class="stat"><b id="pending">0</b><span>जाँच बाकी</span></div><div class="stat"><b id="approved">0</b><span>स्वीकृत</span></div><div class="stat"><b id="workers">0</b><span>अलग कर्मचारी</span></div></div>
+<div class="panel"><h2>कर्मचारियों की जानकारी</h2><label>विभाग चुनें</label><select id="filter" onchange="render()"><option>सभी विभाग</option><option>तौल कांटा</option><option>सैंपल जाँच</option><option>कैश काउंटर</option><option>हिसाब-किताब</option><option>टैली</option><option>मिल ऑपरेटर</option></select></div>
+<div id="entries"></div>
+</section>
+<section id="worker" class="hidden">
+<div class="panel"><h2>काम की जानकारी जमा करें</h2><div class="sub">जानकारी भरें। फोटो जोड़ना वैकल्पिक है।</div>
+<form id="entryForm" onsubmit="submitEntry(event)">
+<label>कर्मचारी का नाम *</label><input id="name" required placeholder="अपना नाम लिखें">
+<label>विभाग *</label><select id="dept"><option>तौल कांटा</option><option>सैंपल जाँच</option><option>कैश काउंटर</option><option>हिसाब-किताब</option><option>टैली</option><option>मिल ऑपरेटर</option></select>
+<label>गाड़ी नंबर (यदि लागू हो)</label><input id="truck" placeholder="जैसे UP 41 N 6484">
+<label>काम की जानकारी *</label><textarea id="details" required placeholder="क्या काम हुआ? जरूरी जानकारी लिखें..."></textarea>
+<label>फोटो जोड़ें (वैकल्पिक)</label><input id="photo" type="file" accept="image/*" capture="environment">
+<div class="sub">मोबाइल पर कैमरा या गैलरी खुल सकती है।</div>
+<div class="actions"><button class="green" type="submit" id="submitBtn">जानकारी जमा करें</button><button type="reset" class="secondary" onclick="clearEdit()">साफ करें</button></div>
+<div id="msg"></div></form></div>
+</section>
+<footer>यह प्रदर्शन हेतु डेमो है। इसमें डेटा इसी ब्राउज़र/डिवाइस में सेव होता है।</footer>
+</main>
+<script>
+let data=JSON.parse(localStorage.getItem('slmill_entries')||'[]'),editId=null;
+function persist(){localStorage.setItem('slmill_entries',JSON.stringify(data));render()}
+function show(which){document.getElementById('admin').classList.toggle('hidden',which!=='admin');document.getElementById('worker').classList.toggle('hidden',which!=='worker');document.getElementById('adminTab').className=which==='admin'?'':'secondary';document.getElementById('workerTab').className=which==='worker'?'':'secondary';}
+function render(){
+ document.getElementById('total').textContent=data.length;
+ document.getElementById('pending').textContent=data.filter(x=>x.status==='जाँच बाकी').length;
+ document.getElementById('approved').textContent=data.filter(x=>x.status==='स्वीकृत').length;
+ document.getElementById('workers').textContent=new Set(data.map(x=>x.name)).size;
+ let f=document.getElementById('filter').value, list=data.filter(x=>f==='सभी विभाग'||x.dept===f).slice().reverse(), box=document.getElementById('entries');
+ if(!list.length){box.innerHTML='<div class="panel empty">📋<br><b>अभी कोई जानकारी जमा नहीं हुई</b><br><small>कर्मचारी जानकारी भेजेंगे तो यहाँ दिखेगी।</small></div>';return}
+ box.innerHTML=list.map(x=>`<article class="card entry"><div class="entrytop"><h3>${esc(x.dept)}</h3><span class="tag ${x.status==='स्वीकृत'?'ok':x.status==='रद्द'?'no':''}">${esc(x.status)}</span></div><div class="sub">कर्मचारी: ${esc(x.name)} · ${esc(x.time)}</div>${x.truck?`<p><b>गाड़ी:</b> ${esc(x.truck)}</p>`:''}<p>${esc(x.details)}</p>${x.photo?`<img src="${x.photo}" alt="जमा की गई फोटो">`:''}<div class="actions"><button class="green" onclick="status(${x.id},'स्वीकृत')">स्वीकृत करें</button><button class="red" onclick="status(${x.id},'रद्द')">रद्द करें</button><button class="secondary" onclick="edit(${x.id})">बदलें</button><button class="light" onclick="removeEntry(${x.id})">हटाएँ</button></div></article>`).join('');
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function status(id,s){let x=data.find(a=>a.id===id);if(x){x.status=s;x.history=(x.history||[]).concat([`स्थिति ${s} — ${new Date().toLocaleString('hi-IN')}`]);persist()}}
+function removeEntry(id){if(confirm('क्या यह एंट्री हटानी है?')){data=data.filter(x=>x.id!==id);persist()}}
+function edit(id){let x=data.find(a=>a.id===id);if(!x)return;editId=id;show('worker');document.getElementById('name').value=x.name;document.getElementById('dept').value=x.dept;document.getElementById('truck').value=x.truck;document.getElementById('details').value=x.details;document.getElementById('submitBtn').textContent='बदलाव सेव करें';document.getElementById('msg').textContent='Admin बदलाव कर रहे हैं। पुरानी फोटो जस की तस रहेगी।'}
+function clearEdit(){editId=null;document.getElementById('submitBtn').textContent='जानकारी जमा करें';document.getElementById('msg').textContent=''}
+function submitEntry(e){e.preventDefault();let file=document.getElementById('photo').files[0],base={name:document.getElementById('name').value.trim(),dept:document.getElementById('dept').value,truck:document.getElementById('truck').value.trim(),details:document.getElementById('details').value.trim()};
+ const save=photo=>{if(editId){let x=data.find(a=>a.id===editId);Object.assign(x,base);if(photo)x.photo=photo;x.history=(x.history||[]).concat(['Admin द्वारा बदलाव — '+new Date().toLocaleString('hi-IN')]);editId=null}else{data.push({...base,id:Date.now(),photo,status:'जाँच बाकी',time:new Date().toLocaleString('hi-IN')})}persist();e.target.reset();clearEdit();document.getElementById('msg').innerHTML='<div class="notice">जानकारी सफलतापूर्वक सेव हो गई।</div>'};
+ if(file){let r=new FileReader();r.onload=()=>save(r.result);r.readAsDataURL(file)}else save(null)
+}
+render();
+</script></body></html>
